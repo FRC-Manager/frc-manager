@@ -449,6 +449,7 @@ table.t th[title] { cursor: help; text-decoration: underline dotted; text-underl
 .bk-lines { width: 100%; height: 100%; pointer-events: none; } .bk-lines path { fill: none; stroke: #2c3744; stroke-width: 1.5; vector-effect: non-scaling-stroke; } .bk-lines path.on { stroke: #73808f; }
 .bk-c { align-self: center; padding: 0 8px; position: relative; z-index: 1; min-width: 0; } .bk-c .bm { margin: 0; background: var(--bg2); }
 .bk-c.fin .bm { margin-bottom: 7px; } .bk-c.fin .bm:last-child { margin-bottom: 0; }
+.bk .al-picks { white-space: nowrap; }   /* (3.6.1) an alliance's teams beside its number, on one line */
 .bm .al > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .bm .al > span:last-child { flex: none; padding-left: 6px; }
 .bm.next { border-color: #4a5868; } .bm.me.next { border-color: var(--data); }
 .ddot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; transform: translateY(-1px); }
@@ -726,9 +727,11 @@ span.hov.plain { border-bottom: none; }
 /* ---------- the side window ---------- */
 .win-bg { position: fixed; inset: 0; background: rgba(5,7,10,.45); z-index: 45; }
 .win-bg.in { animation: kitFade .2s ease both; }
-.win { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--panel); border-left: 1px solid var(--line2); box-shadow: -10px 0 40px rgba(0,0,0,.45); z-index: 46; display: flex; flex-direction: column; }
-.win.wide { width: min(640px, 100vw); }
-.win.in { animation: kitSlide .24s cubic-bezier(.2,.8,.2,1) both; }
+/* (3.6.1) aside.win, not .win: a won trophy on the History page ("trophy win") and the winning side of a Festival of
+   Champions series ("fs-al win") carry the class too, and each became a side window over half the screen */
+aside.win { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--panel); border-left: 1px solid var(--line2); box-shadow: -10px 0 40px rgba(0,0,0,.45); z-index: 46; display: flex; flex-direction: column; }
+aside.win.wide { width: min(640px, 100vw); }
+aside.win.in { animation: kitSlide .24s cubic-bezier(.2,.8,.2,1) both; }
 .win-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--bg2); }
 .win-t { font-weight: 700; font-size: 16px; }
 .win-b { padding: 14px 16px 30px; overflow-y: auto; flex: 1; }
@@ -768,7 +771,7 @@ span.hov.plain { border-bottom: none; }
 .main.enter .bar > i { transform-origin: left center; animation: kitGrow .55s cubic-bezier(.2,.8,.2,1) both; }
 :where(html[data-ui="new"]) .modal { animation: kitPop .16s ease both; }   /* (3.6) only in the new interface */
 @media (prefers-reduced-motion: reduce) {
-  .main.enter > *, .main.enter .grid > .card, .main.enter .bar > i, .modal, .win.in, .win-bg.in, .nsubs, .flyout, .more-m, .xplode canvas.xl, .xplode .xlab { animation: none !important; transition: none !important; }
+  .main.enter > *, .main.enter .grid > .card, .main.enter .bar > i, .modal, aside.win.in, .win-bg.in, .nsubs, .flyout, .more-m, .xplode canvas.xl, .xplode .xlab { animation: none !important; transition: none !important; }
   .card.tile:hover { transform: none !important; }
 }
 

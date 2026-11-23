@@ -456,6 +456,7 @@ table.t th[title] { cursor: help; text-decoration: underline dotted; text-underl
 .bk-lines { width: 100%; height: 100%; pointer-events: none; } .bk-lines path { fill: none; stroke: #2c3744; stroke-width: 1.5; vector-effect: non-scaling-stroke; } .bk-lines path.on { stroke: #73808f; }
 .bk-c { align-self: center; padding: 0 8px; position: relative; z-index: 1; min-width: 0; } .bk-c .bm { margin: 0; background: var(--bg2); }
 .bk-c.fin .bm { margin-bottom: 7px; } .bk-c.fin .bm:last-child { margin-bottom: 0; }
+.bk .al-picks { white-space: nowrap; }   /* (3.6.1) an alliance's teams beside its number, on one line */
 .bm .al > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .bm .al > span:last-child { flex: none; padding-left: 6px; }
 .bm.next { border-color: #4a5868; } .bm.me.next { border-color: var(--data); }
 .ddot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; transform: translateY(-1px); }
@@ -733,9 +734,11 @@ span.hov.plain { border-bottom: none; }
 /* ---------- the side window ---------- */
 .win-bg { position: fixed; inset: 0; background: rgba(5,7,10,.45); z-index: 45; }
 .win-bg.in { animation: kitFade .2s ease both; }
-.win { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--panel); border-left: 1px solid var(--line2); box-shadow: -10px 0 40px rgba(0,0,0,.45); z-index: 46; display: flex; flex-direction: column; }
-.win.wide { width: min(640px, 100vw); }
-.win.in { animation: kitSlide .24s cubic-bezier(.2,.8,.2,1) both; }
+/* (3.6.1) aside.win, not .win: a won trophy on the History page ("trophy win") and the winning side of a Festival of
+   Champions series ("fs-al win") carry the class too, and each became a side window over half the screen */
+aside.win { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); background: var(--panel); border-left: 1px solid var(--line2); box-shadow: -10px 0 40px rgba(0,0,0,.45); z-index: 46; display: flex; flex-direction: column; }
+aside.win.wide { width: min(640px, 100vw); }
+aside.win.in { animation: kitSlide .24s cubic-bezier(.2,.8,.2,1) both; }
 .win-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--bg2); }
 .win-t { font-weight: 700; font-size: 16px; }
 .win-b { padding: 14px 16px 30px; overflow-y: auto; flex: 1; }
@@ -775,7 +778,7 @@ span.hov.plain { border-bottom: none; }
 .main.enter .bar > i { transform-origin: left center; animation: kitGrow .55s cubic-bezier(.2,.8,.2,1) both; }
 :where(html[data-ui="new"]) .modal { animation: kitPop .16s ease both; }   /* (3.6) only in the new interface */
 @media (prefers-reduced-motion: reduce) {
-  .main.enter > *, .main.enter .grid > .card, .main.enter .bar > i, .modal, .win.in, .win-bg.in, .nsubs, .flyout, .more-m, .xplode canvas.xl, .xplode .xlab { animation: none !important; transition: none !important; }
+  .main.enter > *, .main.enter .grid > .card, .main.enter .bar > i, .modal, aside.win.in, .win-bg.in, .nsubs, .flyout, .more-m, .xplode canvas.xl, .xplode .xlab { animation: none !important; transition: none !important; }
   .card.tile:hover { transform: none !important; }
 }
 
@@ -1001,7 +1004,7 @@ window.G = window.G || {};
   U.fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
   // ---------- Version (shown in game; see G.RELEASES in ui/screens-menu.js) ----------
-  G.VERSION = '3.6';
+  G.VERSION = '3.6.1';
   // A beta is published beside the stable game on the same web address, and a browser keeps one store for everything
   // at that address (and one for every page opened from a file). So a beta keeps its own saves and settings: it never
   // touches the stable game's. '' for a stable release.
@@ -31002,7 +31005,10 @@ G.UI.A.calTab = t => { G.UI.st.calTab = t; G.UI.render(); };
     if (i == null) return '<span class="dim">' + (src && (src.W || src.L) ? (src.W ? 'Winner of ' : 'Loser of ') + (src.W || src.L) : 'TBD') + '</span>';
     const dn = ev.kind === 'einstein' && ev.divNames && ev.divNames[i];
     if (dn) return '<span title="' + h(ev.alliances[i].map(t => t + ' ' + tname(t)).join(', ')) + '"><i class="ddot" style="background:' + UI.divColor(dn) + '"></i>' + h(dn) + ' <span class="xs muted">A' + (i + 1) + '</span></span>';
-    return 'A' + (i + 1) + ' <span class="xs muted">' + ev.alliances[i][0] + '</span>';
+    // (3.6.1) every team of the alliance, captain first (a backup robot after the picks), the team names in the tooltip
+    const al = ev.alliances[i];
+    if (al.length < 2) return 'A' + (i + 1) + ' <span class="xs muted">' + al[0] + '</span>';
+    return 'A' + (i + 1) + ' <span class="xs muted al-picks" title="' + h(al.map(t => t + ' ' + tname(t)).join(', ')) + '">' + al.join(' ') + '</span>';
   }
   function bmatch(ev, id) {
     const m = ev.po.matches.find(x => x.id === id), pa = G.Ev.playerAlliance(ev), B = G.Ev.brOf(ev).find(x => x.id === id) || {};
@@ -32330,6 +32336,10 @@ G.UI.A.calTab = t => { G.UI.st.calTab = t; G.UI.render(); };
   // =====================================================================
   // Newest first. Keep G.VERSION (core.js) equal to the first entry.
   G.RELEASES = [
+    { v: '3.6.1', title: 'Trophies in their place, whole alliances in the bracket', notes: [
+      'Fixed: on the History page an offseason win\'s trophy could suddenly cover half the screen, with no way to close it. It stays on the trophy shelf now. The winning side of a Festival of Champions series had the same fault.',
+      'The playoff bracket shows every team of an alliance beside its number, the captain first; point at them for the team names. It showed only the captain.'
+    ] },
     { v: '3.6', title: 'Two interfaces, a new main menu, status lights', notes: [
       'The new interface is part of the game now, and the classic one is still here. Settings has the switch: Interface, New or Classic. Changing it saves the game and reloads the page, and you are back in Settings a moment later. A career saved before 3.6 opens in the classic interface until you switch it; a new career starts in the new one. Each career keeps its own choice, and Settings on the main menu sets the interface for new careers.',
       'The new interface: the sidebar groups the pages (Home, Robot, Team, Program, Season). Headquarters shows tiles with the main numbers, and the details in hover cards. A side window opens for one thing at a time, such as a unit in the Garage. The Garage shows a robot that comes apart into its units. The Inbox has filters and a reading pane, the long pages have tabs, and the buttons you need now and then are in a ⋯ menu. Pages rise in and numbers count to their new value, unless your system asks for reduced motion.',

@@ -310,6 +310,10 @@
   // =====================================================================
   // Newest first. Keep G.VERSION (core.js) equal to the first entry.
   G.RELEASES = [
+    { v: '3.6.1', title: 'Trophies in their place, whole alliances in the bracket', notes: [
+      'Fixed: on the History page an offseason win\'s trophy could suddenly cover half the screen, with no way to close it. It stays on the trophy shelf now. The winning side of a Festival of Champions series had the same fault.',
+      'The playoff bracket shows every team of an alliance beside its number, the captain first; point at them for the team names. It showed only the captain.'
+    ] },
     { v: '3.6', title: 'Two interfaces, a new main menu, status lights', notes: [
       'The new interface is part of the game now, and the classic one is still here. Settings has the switch: Interface, New or Classic. Changing it saves the game and reloads the page, and you are back in Settings a moment later. A career saved before 3.6 opens in the classic interface until you switch it; a new career starts in the new one. Each career keeps its own choice, and Settings on the main menu sets the interface for new careers.',
       'The new interface: the sidebar groups the pages (Home, Robot, Team, Program, Season). Headquarters shows tiles with the main numbers, and the details in hover cards. A side window opens for one thing at a time, such as a unit in the Garage. The Garage shows a robot that comes apart into its units. The Inbox has filters and a reading pane, the long pages have tabs, and the buttons you need now and then are in a ⋯ menu. Pages rise in and numbers count to their new value, unless your system asks for reduced motion.',

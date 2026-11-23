@@ -328,7 +328,10 @@
     if (i == null) return '<span class="dim">' + (src && (src.W || src.L) ? (src.W ? 'Winner of ' : 'Loser of ') + (src.W || src.L) : 'TBD') + '</span>';
     const dn = ev.kind === 'einstein' && ev.divNames && ev.divNames[i];
     if (dn) return '<span title="' + h(ev.alliances[i].map(t => t + ' ' + tname(t)).join(', ')) + '"><i class="ddot" style="background:' + UI.divColor(dn) + '"></i>' + h(dn) + ' <span class="xs muted">A' + (i + 1) + '</span></span>';
-    return 'A' + (i + 1) + ' <span class="xs muted">' + ev.alliances[i][0] + '</span>';
+    // (3.6.1) every team of the alliance, captain first (a backup robot after the picks), the team names in the tooltip
+    const al = ev.alliances[i];
+    if (al.length < 2) return 'A' + (i + 1) + ' <span class="xs muted">' + al[0] + '</span>';
+    return 'A' + (i + 1) + ' <span class="xs muted al-picks" title="' + h(al.map(t => t + ' ' + tname(t)).join(', ')) + '">' + al.join(' ') + '</span>';
   }
   function bmatch(ev, id) {
     const m = ev.po.matches.find(x => x.id === id), pa = G.Ev.playerAlliance(ev), B = G.Ev.brOf(ev).find(x => x.id === id) || {};
